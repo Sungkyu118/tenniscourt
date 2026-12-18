@@ -1,0 +1,17 @@
+# 운영(Render) 전용 설정. SPRING_PROFILES_ACTIVE=prod 일 때 적용된다.
+spring:
+  thymeleaf:
+    cache: true          # 템플릿 캐시 활성화
+  web:
+    resources:
+      cache:
+        period: 3600     # 정적 리소스 1시간 캐시
+  devtools:
+    restart:
+      enabled: false
+    livereload:
+      enabled: false
+
+logging:
+  level:
+    root: INFO

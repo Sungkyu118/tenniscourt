@@ -1,0 +1,51 @@
+name: Deploy to Render (수동)
+
+# 평소 배포는 render.yaml의 autoDeployTrigger(checksPass)가 자동으로 처리한다.
+# 이 워크플로는 재배포/특정 커밋 배포가 필요할 때 Actions 탭에서 직접 실행한다.
+#
+# 사전 준비:
+#   Render 대시보드 > 서비스 > Settings > Deploy Hook URL 복사
+#   GitHub 저장소 > Settings > Secrets and variables > Actions >
+#     New repository secret: RENDER_DEPLOY_HOOK_URL
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: '배포할 커밋 SHA (비우면 연결된 브랜치의 최신 커밋)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-deploy:
+    name: Render 배포 트리거
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Deploy Hook 호출
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_HOOK_URL}" ]; then
+            echo "::error::RENDER_DEPLOY_HOOK_URL 시크릿이 설정되지 않았습니다."
+            exit 1
+          fi
+          URL="${DEPLOY_HOOK_URL}"
+          if [ -n "${REF}" ]; then
+            URL="${URL}&ref=${REF}"
+          fi
+          # URL에 비밀 키가 포함되므로 출력하지 않는다.
+          STATUS=$(curl -sS -o response.json -w '%{http_code}' -X POST "${URL}")
+          echo "HTTP ${STATUS}"
+          cat response.json
+          echo
+          if [ "${STATUS}" -lt 200 ] || [ "${STATUS}" -ge 300 ]; then
+            echo "::error::배포 트리거 실패"
+            exit 1
+          fi
+          echo "배포가 큐에 등록되었습니다. 진행 상황은 Render 대시보드에서 확인하세요."

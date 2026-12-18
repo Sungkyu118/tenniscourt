@@ -1,0 +1,17 @@
+.git
+.gitignore
+.gitattributes
+.github
+.gradle
+.idea
+build
+out
+bin
+*.iml
+*.iws
+*.ipr
+HELP.md
+README.md
+render.yaml
+Dockerfile
+.dockerignore
