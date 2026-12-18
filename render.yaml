@@ -3,25 +3,38 @@
 # master 브랜치에 push -> GitHub Actions(CI)가 빌드/테스트 ->
 # 모든 체크 통과 시 Render가 자동으로 재배포한다(autoDeployTrigger: checksPass).
 
-services:
-  - type: web
-    name: tenniscourt
-    runtime: docker
-    repo: https://github.com/Sungkyu118/tenniscourt
-    branch: master
-    region: singapore          # 한국에서 가장 가까운 리전
-    plan: free                 # 유료 전환 시 starter 등으로 변경
-    dockerfilePath: ./Dockerfile
+# 대시보드에서 만든 tenniscourt 프로젝트에 서비스를 귀속시킨다.
+projects:
+  - name: tenniscourt
+    environments:
+      - name: production
+        services:
+          - type: web
+            name: tenniscourt
+            runtime: docker
+            repo: https://github.com/Sungkyu118/tenniscourt
+            branch: master
+            region: singapore          # 한국에서 가장 가까운 리전
+            plan: free                 # 유료 전환 시 starter 등으로 변경
+            dockerfilePath: ./Dockerfile
 
-    # CI 체크가 모두 통과한 커밋만 배포한다.
-    # 체크 없이 push 즉시 배포하려면 commit, 수동 배포만 쓰려면 'off'
-    autoDeployTrigger: checksPass
+            # CI 체크가 모두 통과한 커밋만 배포한다.
+            # 체크 없이 push 즉시 배포하려면 commit, 수동 배포만 쓰려면 'off'
+            autoDeployTrigger: checksPass
 
-    healthCheckPath: /actuator/health
-    maxShutdownDelaySeconds: 30
+            healthCheckPath: /actuator/health
 
-    envVars:
-      - key: SPRING_PROFILES_ACTIVE
-        value: prod
-      - key: TZ
-        value: Asia/Seoul
+            # maxShutdownDelaySeconds는 free 플랜에서 지원되지 않는다.
+            # starter 이상으로 올릴 때 아래 주석을 해제한다.
+            # maxShutdownDelaySeconds: 30
+
+            envVars:
+              - key: SPRING_PROFILES_ACTIVE
+                value: prod
+              - key: TZ
+                value: Asia/Seoul
+              # 비밀값은 Blueprint에 넣지 않고 Render 대시보드에서 입력한다.
+              - key: TELEGRAM_BOT_TOKEN
+                sync: false
+              - key: TELEGRAM_CHAT_ID
+                sync: false
