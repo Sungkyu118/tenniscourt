@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--/*
+  CDN(Bootstrap 5 + Flatpickr) 적용 확인용 페이지.
+  컨트롤러 없이도 열리도록 화면에 쓰는 값은 템플릿 안에서 직접 만든다.
+  서버 역할이 정해지면 th:with 를 걷어내고 모델에서 받아오면 된다.
+*/-->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, ~{::script})}">
+<head>
+    <title>예약 조회 · 테니스 코트</title>
+</head>
+<body>
+
+<main>
+    <div class="container py-4"
+         th:with="courts=${ {'1번 코트', '2번 코트', '3번 코트'} },
+                  hours=${#numbers.sequence(6, 21)}">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h1 class="h3 mb-0">코트 예약 현황</h1>
+            <a class="btn btn-success" th:href="@{/}">
+                <i class="bi bi-plus-lg me-1"></i>예약 신청
+            </a>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <form class="row g-3 align-items-end" th:action="@{/}" method="get">
+                    <div class="col-12 col-md-4">
+                        <label for="date" class="form-label">조회 날짜</label>
+                        <input type="text" class="form-control" id="date" name="date"
+                               data-flatpickr data-fp-min="today"
+                               placeholder="날짜를 선택하세요">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="court" class="form-label">코트</label>
+                        <select class="form-select" id="court" name="court">
+                            <option value="">전체</option>
+                            <option th:each="c : ${courts}"
+                                    th:value="${c}" th:text="${c}">1번 코트</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 d-grid d-md-block">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i>조회
+                        </button>
+                        <a class="btn btn-outline-secondary" th:href="@{/}">초기화</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="court-slot">시간</th>
+                        <th scope="col" th:each="c : ${courts}" th:text="${c}">1번 코트</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${hours}">
+                        <th scope="row" class="court-slot fw-normal"
+                            th:text="|${#numbers.formatInteger(h, 2)}:00|">06:00</th>
+                        <td th:each="c : ${courts}">
+                            <button type="button" class="btn btn-sm btn-outline-success w-100">
+                                예약 가능
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    // 페이지 전용 스크립트 자리.
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+:root {
+    --tc-brand: #198754;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Flatpickr 가 만드는 altInput 도 Bootstrap 폼 컨트롤처럼 보이게 한다 */
+.form-control[readonly].flatpickr-input,
+input.form-control.flatpickr-input[readonly] {
+    background-color: var(--bs-body-bg);
+    opacity: 1;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:hover {
+    background: var(--tc-brand);
+    border-color: var(--tc-brand);
+}
+
+.flatpickr-day.inRange {
+    box-shadow: -5px 0 0 #d1e7dd, 5px 0 0 #d1e7dd;
+    background: #d1e7dd;
+    border-color: #d1e7dd;
+}
+
+.court-slot {
+    min-width: 5.5rem;
+}
